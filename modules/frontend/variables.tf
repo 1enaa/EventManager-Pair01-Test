@@ -4,12 +4,11 @@ variable "frontend_image" {
 }
 
 variable "api_base_url" {
-  description = "Backend URL of Laptop A (tunnel URL, no trailing slash)"
+  description = "Backend URL of Laptop A"
   type        = string
 }
 
 variable "replicas" {
   description = "Number of frontend replicas"
   type        = number
-  default     = 2
 }

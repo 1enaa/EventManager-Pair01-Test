@@ -29,7 +29,7 @@ resource "kubernetes_deployment" "frontend-deployment" {
           image = var.frontend_image
 
           port {
-            container_port = 80
+            container_port = 8080
           }
 
           env {
@@ -71,7 +71,7 @@ resource "kubernetes_service" "frontend-service" {
 
     port {
       port        = 80
-      target_port = 80
+      target_port = 8080
     }
 
     type = "LoadBalancer"
