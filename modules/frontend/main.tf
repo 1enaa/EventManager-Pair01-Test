@@ -1,7 +1,7 @@
-resource "kubernetes_deployment" "frontend-deployment" {
+
+resource "kubernetes_deployment" "frontend" {
   metadata {
     name = "frontend-deployment"
-
     labels = {
       app = "frontend"
     }
@@ -29,7 +29,7 @@ resource "kubernetes_deployment" "frontend-deployment" {
           image = var.frontend_image
 
           port {
-            container_port = 80
+            container_port = 8080
           }
 
           env {
@@ -37,21 +37,16 @@ resource "kubernetes_deployment" "frontend-deployment" {
             value = var.api_base_url
           }
 
-          security_context {
-            run_as_non_root = true
-            run_as_user     = 1000
-          }
-
           resources {
             limits = {
               cpu    = "500m"
               memory = "512Mi"
             }
+          }
 
-            requests = {
-              cpu    = "100m"
-              memory = "128Mi"
-            }
+          security_context {
+            run_as_non_root = true
+            run_as_user     = 1000
           }
         }
       }
@@ -59,21 +54,21 @@ resource "kubernetes_deployment" "frontend-deployment" {
   }
 }
 
-resource "kubernetes_service" "frontend-service" {
+resource "kubernetes_service" "frontend" {
   metadata {
     name = "frontend-service"
   }
 
   spec {
+    type = "LoadBalancer"
+
     selector = {
       app = "frontend"
     }
 
     port {
       port        = 80
-      target_port = 80
+      target_port = 8080
     }
-
-    type = "LoadBalancer"
   }
 }

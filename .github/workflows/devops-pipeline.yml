@@ -1,7 +1,9 @@
 name: devops-pipeline
+
 on:
   push:
-    branches: [main]
+    branches:
+      - main
 
 env:
   TF_VAR_docker_username: ${{ secrets.DOCKER_HUB_USERNAME }}
@@ -10,32 +12,48 @@ env:
 jobs:
   lint-and-sec:
     runs-on: ubuntu-latest
+
     steps:
       - uses: actions/checkout@v4
+
       - uses: hashicorp/setup-terraform@v3
-      - run: terraform fmt -check -recursive
-      - run: terraform init -backend=false
-      - run: terraform validate
-      - uses: aquasecurity/tfsec-action@v1.0.3
+
+      - name: Terraform Format
+        run: terraform fmt -check -recursive
+
+      - name: Terraform Initialize
+        run: terraform init -backend=false
+
+      - name: Terraform Validate
+        run: terraform validate
+
+      - name: Security Scan
+        uses: aquasecurity/tfsec-action@v1.0.3
 
   deploy-backend:
     needs: lint-and-sec
     if: github.ref == 'refs/heads/main'
     runs-on: [self-hosted, backend-server]
+
     steps:
       - uses: actions/checkout@v4
         with:
           clean: false
+
       - run: terraform init
-      - run: terraform apply -auto-approve '-target=module.backend'
+
+      - run: terraform apply -auto-approve -target=module.backend
 
   deploy-frontend:
     needs: lint-and-sec
     if: github.ref == 'refs/heads/main'
     runs-on: [self-hosted, frontend-server]
+
     steps:
       - uses: actions/checkout@v4
         with:
           clean: false
+
       - run: terraform init
-      - run: terraform apply -auto-approve '-target=module.frontend'
+
+      - run: terraform apply -auto-approve -target=module.frontend

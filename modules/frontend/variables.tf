@@ -1,15 +1,13 @@
 variable "frontend_image" {
-  description = "Docker image of the frontend"
-  type        = string
+  type    = string
+  default = "douaazaatout/eventmanager-frontend:latest"
 }
 
 variable "api_base_url" {
-  description = "Backend URL of Laptop A (tunnel URL, no trailing slash)"
-  type        = string
+  type = string
 }
 
 variable "replicas" {
-  description = "Number of frontend replicas"
-  type        = number
-  default     = 2
+  type    = number
+  default = 2
 }
