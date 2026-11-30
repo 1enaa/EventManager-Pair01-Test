@@ -32,3 +32,4 @@ actions-runner/
 *.tfstate.backup
 crash.log
 crash.*.log
+actions-runner-win-x64-2.338.2.zip
