@@ -1,10 +1,11 @@
 variable "docker_username" {
   description = "Docker Hub username"
   type        = string
-  default     = "linasahour"
+  default     = "douaazaatout"
 }
 
 variable "api_base_url" {
   description = "Backend API URL provided by Student A"
   type        = string
+  default     = "http://100.111.223.65:8000"
 }

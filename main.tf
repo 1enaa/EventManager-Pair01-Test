@@ -12,10 +12,6 @@ provider "kubernetes" {
   config_context = "docker-desktop"
 }
 
-module "backend" {
-  source = "./modules/backend"
-}
-
 module "frontend" {
   source         = "./modules/frontend"
   frontend_image = "${var.docker_username}/eventmanager-frontend:latest"
