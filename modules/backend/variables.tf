@@ -14,7 +14,7 @@ variable "backend_image" {
 variable "replicas" {
   description = "Number of backend replicas"
   type        = number
-  default     = 2
+  default     = 3
 }
 
 variable "storage_size" {
