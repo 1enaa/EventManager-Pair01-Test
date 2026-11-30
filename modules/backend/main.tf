@@ -37,7 +37,7 @@ resource "kubernetes_deployment" "backend-deployment" {
   }
 
   spec {
-    replicas = 2
+    replicas = 3
 
     selector {
       match_labels = {
