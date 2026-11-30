@@ -45,7 +45,8 @@ jobs:
         run: terraform init
 
       - name: Deploy Backend
-        run: terraform apply -auto-approve "-target=module.backend"
+        shell: cmd
+        run: terraform apply -auto-approve -target=module.backend
 
   deploy-frontend:
     needs: lint-and-sec
@@ -61,4 +62,5 @@ jobs:
         run: terraform init
 
       - name: Deploy Frontend
-        run: terraform apply -auto-approve "-target=module.frontend"
+        shell: cmd
+        run: terraform apply -auto-approve -target=module.frontend
