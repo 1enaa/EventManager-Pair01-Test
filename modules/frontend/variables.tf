@@ -1,6 +1,6 @@
 variable "frontend_image" {
   type    = string
-  default = "douaazaatout/eventmanager-frontend:latest"
+  default = "linasahour/eventmanager-frontend:latest"
 }
 
 variable "api_base_url" {

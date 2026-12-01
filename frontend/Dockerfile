@@ -1,8 +1,7 @@
-
 FROM nginx:alpine
 
 COPY nginx.conf /etc/nginx/nginx.conf
-COPY index.html /usr/share/nginx/html/index.html
+COPY public/ /usr/share/nginx/html/
 
 RUN mkdir -p /tmp/client_temp /tmp/proxy_temp /tmp/fastcgi_temp /tmp/uwsgi_temp /tmp/scgi_temp \
     && chown -R 1000:1000 /tmp /var/cache/nginx /var/log/nginx \

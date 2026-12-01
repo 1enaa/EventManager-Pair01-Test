@@ -2,7 +2,6 @@
   hosts: localhost
   connection: local
   become: true
-
   tasks:
     - name: Copy Nginx configuration
       copy:

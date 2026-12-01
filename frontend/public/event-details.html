@@ -16,21 +16,32 @@ a{color:#245b50}
 <div id="participants">Participant list is not available yet.</div>
 <p><a href="index.html">Back to events</a></p>
 <script>
+function add(parent,tag,text){
+ const el=document.createElement(tag);
+ el.textContent=text;
+ parent.appendChild(el);
+}
 async function load(){
+ const box=document.getElementById('details');
  const id=new URLSearchParams(location.search).get('id');
- if(!id){document.getElementById('details').textContent='Event ID is missing.';return;}
- const r=await fetch('/events/'+id);
- if(!r.ok){document.getElementById('details').textContent='Event not found.';return;}
+ if(!id){box.textContent='Event ID is missing.';return;}
+ const r=await fetch('/events/'+encodeURIComponent(id));
+ if(!r.ok){box.textContent='Event not found.';return;}
  const e=await r.json();
- document.getElementById('details').innerHTML=
- `<h2>${e.title}</h2><p>${e.description||''}</p>
- <p>Date: ${e.date}</p><p>Location: ${e.location}</p><p>Capacity: ${e.capacity}</p>`;
- const p=await fetch('/events/'+id+'/participants');
+ box.textContent='';
+ add(box,'h2',e.title);
+ add(box,'p',e.description||'');
+ add(box,'p','Date: '+e.date);
+ add(box,'p','Location: '+e.location);
+ add(box,'p','Capacity: '+e.capacity);
+ const list=document.getElementById('participants');
+ const p=await fetch('/events/'+encodeURIComponent(id)+'/participants');
  if(p.ok){
   const people=await p.json();
-  document.getElementById('participants').innerHTML=people.map(x=>`<p>${x.name}</p>`).join('');
+  list.textContent='';
+  people.forEach(x=>add(list,'p',x.name));
  }else{
-  document.getElementById('participants').textContent='The backend participants-by-event endpoint still needs to be added.';
+  list.textContent='The backend participants-by-event endpoint still needs to be added.';
  }
 }
 load();

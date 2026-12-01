@@ -1,7 +1,6 @@
 - name: Seed initial event
   hosts: localhost
   connection: local
-
   tasks:
     - name: Insert initial event through backend API
       uri:
