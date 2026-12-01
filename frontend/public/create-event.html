@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Create Event</title>
+<style>
+body{font-family:Arial;margin:40px;background:#f4f6f8}
+form{background:white;padding:25px;max-width:450px;border-radius:8px}
+input,textarea{display:block;width:95%;padding:10px;margin:10px 0;box-sizing:border-box}
+button,a{background:#245b50;color:white;padding:10px 15px;border:0;border-radius:5px;text-decoration:none;cursor:pointer}
+</style>
+</head>
+<body>
+<h1>Create a new event</h1>
+<form id="event-form">
+<input id="title" placeholder="Event title" required minlength="3">
+<textarea id="description" placeholder="Description"></textarea>
+<input id="date" type="date" required>
+<input id="location" placeholder="Location" required minlength="2">
+<input id="capacity" type="number" placeholder="Capacity" min="1" max="10000" required>
+<button id="submit-btn" type="submit">Create Event</button>
+<p id="message"></p>
+</form>
+<p><a href="index.html">Back to events</a></p>
+<script>
+document.getElementById('date').min=new Date().toISOString().split('T')[0];
+document.getElementById('event-form').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const data={
+  title:document.getElementById('title').value,
+  description:document.getElementById('description').value,
+  date:document.getElementById('date').value,
+  location:document.getElementById('location').value,
+  capacity:Number(document.getElementById('capacity').value)
+ };
+ const r=await fetch('/events/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+ const message=document.getElementById('message');
+ if(r.ok){
+  const event=await r.json();
+  window.location.href='event-details.html?id='+event.id;
+ }else{
+  const error=await r.json();
+  message.textContent=error.detail||'Could not create event.';
+ }
+});
+</script>
+</body>
+</html>
