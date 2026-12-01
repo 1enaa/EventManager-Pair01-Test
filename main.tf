@@ -14,7 +14,7 @@ provider "kubernetes" {
 
 module "frontend" {
   source         = "./modules/frontend"
-  frontend_image = "${var.docker_username}/eventmanager-frontend:latest"
+  frontend_image = "linasahour/eventmanager-frontend:latest"
   api_base_url   = var.api_base_url
   replicas       = 2
 }
