@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Participants</title>
+<style>
+body{font-family:Arial;margin:40px;background:#f4f6f8}
+form,.card{background:white;padding:20px;margin:15px 0;border-radius:8px;max-width:500px}
+input{display:block;padding:10px;margin:10px 0;width:90%}
+button,a{background:#245b50;color:white;padding:10px 15px;border:0;border-radius:5px;text-decoration:none;cursor:pointer}
+</style>
+</head>
+<body>
+<h1>Participants</h1>
+<form id="participant-form">
+<input id="name" placeholder="Full name" required minlength="2">
+<input id="email" type="email" placeholder="Email address" required>
+<button type="submit">Add Participant</button>
+<p id="message"></p>
+</form>
+<h2>Participant roster</h2>
+<div id="roster"></div>
+<p><a href="index.html">Back to events</a></p>
+<script>
+async function loadParticipants(){
+ const r=await fetch('/participants/');
+ const roster=document.getElementById('roster');
+ if(!r.ok){roster.textContent='Could not load participants.';return;}
+ const people=await r.json();
+ roster.innerHTML='';
+ people.forEach(p=>{
+  const card=document.createElement('div');
+  card.className='card';
+  card.textContent=p.name+' — '+p.email;
+  roster.appendChild(card);
+ });
+}
+document.getElementById('participant-form').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const data={name:document.getElementById('name').value,email:document.getElementById('email').value};
+ const r=await fetch('/participants/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+ const msg=document.getElementById('message');
+ if(r.ok){msg.textContent='Participant added successfully.';e.target.reset();loadParticipants();}
+ else{const error=await r.json();msg.textContent=error.detail||'Could not add participant.';}
+});
+loadParticipants();
+</script>
+</body>
+</html>

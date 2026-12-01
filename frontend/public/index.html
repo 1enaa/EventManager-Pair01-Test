@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Event Manager</title>
+<style>
+body{font-family:Arial;margin:40px;background:#f4f6f8;color:#222}
+header{display:flex;justify-content:space-between;align-items:center}
+a,button{background:#245b50;color:white;padding:10px 15px;border:0;border-radius:5px;text-decoration:none;cursor:pointer}
+input{padding:10px;margin:8px;border:1px solid #ccc;border-radius:5px}
+.card{background:white;padding:18px;margin:12px 0;border-radius:8px}
+</style>
+</head>
+<body>
+<header><h1>Event Manager</h1><a href="create-event.html">Create Event</a></header>
+<input id="search" placeholder="Search events..." oninput="loadEvents()">
+<div id="events"></div>
+<script>
+async function loadEvents(){
+ const q=document.getElementById('search').value;
+ const response=await fetch('/events/?search='+encodeURIComponent(q));
+ const container=document.getElementById('events');
+ if(!response.ok){container.innerHTML='Could not load events.';return;}
+ const events=await response.json();
+ container.innerHTML='';
+ events.forEach(e=>{
+  const card=document.createElement('div');
+  card.className='card';
+  card.innerHTML=`<h2>${e.title}</h2><p>${e.description||''}</p>
+  <p>${e.date} | ${e.location} | Capacity: ${e.capacity}</p>
+  <a href="event-details.html?id=${e.id}">View details</a>`;
+  container.appendChild(card);
+ });
+}
+loadEvents();
+</script>
+</body>
+</html>
