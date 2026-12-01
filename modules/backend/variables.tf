@@ -8,7 +8,7 @@ variable "namespace" {
 variable "backend_image" {
   description = "Docker image used by the backend"
   type        = string
-  default     = "linasahour/eventmanager-backend:latest"
+  default     = "linasahour/eventmanager-backend:lab8"
 }
 
 variable "replicas" {
@@ -27,4 +27,13 @@ variable "container_port" {
   description = "Backend application port"
   type        = number
   default     = 8000
+}
+
+
+variable "postgres_host" {
+  type = string
+}
+
+variable "postgres_secret_name" {
+  type = string
 }

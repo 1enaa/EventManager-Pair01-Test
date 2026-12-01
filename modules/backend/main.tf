@@ -1,8 +1,3 @@
-
-# -----------------------------------------
-# 1. SQLite PersistentVolumeClaim
-# -----------------------------------------
-
 resource "kubernetes_persistent_volume_claim" "sqlite-pvc" {
   wait_until_bound = false
 
@@ -22,34 +17,23 @@ resource "kubernetes_persistent_volume_claim" "sqlite-pvc" {
   }
 }
 
-# -----------------------------------------
-# 2. Backend Deployment
-# -----------------------------------------
-
 resource "kubernetes_deployment" "backend-deployment" {
   metadata {
     name      = "backend-deployment"
     namespace = var.namespace
-
-    labels = {
-      app = "backend"
-    }
+    labels    = { app = "backend" }
   }
 
   spec {
     replicas = 3
 
     selector {
-      match_labels = {
-        app = "backend"
-      }
+      match_labels = { app = "backend" }
     }
 
     template {
       metadata {
-        labels = {
-          app = "backend"
-        }
+        labels = { app = "backend" }
       }
 
       spec {
@@ -68,8 +52,14 @@ resource "kubernetes_deployment" "backend-deployment" {
           }
 
           env {
-            name  = "DATABASE_URL"
-            value = "sqlite:////app/data/events.db"
+            name  = "POSTGRES_HOST"
+            value = var.postgres_host
+          }
+
+          env_from {
+            secret_ref {
+              name = var.postgres_secret_name
+            }
           }
 
           liveness_probe {
@@ -77,8 +67,7 @@ resource "kubernetes_deployment" "backend-deployment" {
               path = "/events/"
               port = var.container_port
             }
-
-            initial_delay_seconds = 5
+            initial_delay_seconds = 30
             period_seconds        = 10
           }
 
@@ -87,7 +76,6 @@ resource "kubernetes_deployment" "backend-deployment" {
               path = "/events/"
               port = var.container_port
             }
-
             initial_delay_seconds = 3
             period_seconds        = 5
           }
@@ -98,28 +86,11 @@ resource "kubernetes_deployment" "backend-deployment" {
               memory = "512Mi"
             }
           }
-
-          volume_mount {
-            name       = "sqlite-storage"
-            mount_path = "/app/data"
-          }
-        }
-
-        volume {
-          name = "sqlite-storage"
-
-          persistent_volume_claim {
-            claim_name = kubernetes_persistent_volume_claim.sqlite-pvc.metadata[0].name
-          }
         }
       }
     }
   }
 }
-
-# -----------------------------------------
-# 3. Backend ClusterIP Service
-# -----------------------------------------
 
 resource "kubernetes_service" "backend-service" {
   metadata {
@@ -128,11 +99,8 @@ resource "kubernetes_service" "backend-service" {
   }
 
   spec {
-    type = "ClusterIP"
-
-    selector = {
-      app = "backend"
-    }
+    type     = "ClusterIP"
+    selector = { app = "backend" }
 
     port {
       port        = 8000
