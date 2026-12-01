@@ -9,3 +9,8 @@ variable "api_base_url" {
   type        = string
   default     = "http://100.111.223.65:8000"
 }
+
+variable "postgres_password" {
+  type      = string
+  sensitive = true
+}
