@@ -1,0 +1,44 @@
+---
+- name: Seed the PostgreSQL database
+  hosts: localhost
+  connection: local
+  gather_facts: false
+
+  vars:
+    kubectl: kubectl.exe
+    seed_events:
+      - { title: "DevOps Summit", location: "Constantine", capacity: 150 }
+      - { title: "Cybersecurity Day", location: "Algiers", capacity: 80 }
+
+  tasks:
+    - name: Wait until PostgreSQL and the backend are healthy
+      ansible.builtin.command: >
+        {{ kubectl }} rollout status deployment/{{ item }} --timeout=180s
+      loop:
+        - postgres-deployment
+        - backend-deployment
+      changed_when: false
+
+    - name: Insert initial events (only if missing)
+      ansible.builtin.command:
+        argv:
+          - "{{ kubectl }}"
+          - exec
+          - -i
+          - deployment/postgres-deployment
+          - --
+          - psql
+          - -v
+          - ON_ERROR_STOP=1
+          - -U
+          - postgres
+          - -d
+          - eventsdb
+        stdin: |
+          INSERT INTO events (title, description, date, location, capacity)
+          SELECT '{{ item.title }}', 'Seeded by Ansible', CURRENT_DATE + 30,
+                 '{{ item.location }}', {{ item.capacity }}
+          WHERE NOT EXISTS (SELECT 1 FROM events WHERE title = '{{ item.title }}');
+      loop: "{{ seed_events }}"
+      register: seed
+      changed_when: "'INSERT 0 1' in seed.stdout"
