@@ -1,3 +1,4 @@
+
 name: devops-pipeline
 
 on:
@@ -40,9 +41,12 @@ jobs:
         with:
           clean: false
 
-      - run: terraform init
+      - name: Terraform Initialize
+        run: terraform init
 
-      - run: terraform apply -auto-approve -target=module.backend
+      - name: Deploy Backend
+        shell: cmd
+        run: terraform apply -auto-approve -target=module.backend
 
   deploy-frontend:
     needs: lint-and-sec
@@ -54,6 +58,9 @@ jobs:
         with:
           clean: false
 
-      - run: terraform init
+      - name: Terraform Initialize
+        run: terraform init
 
-      - run: terraform apply -auto-approve -target=module.frontend
+      - name: Deploy Frontend
+        shell: cmd
+        run: terraform apply -auto-approve -target=module.frontend
