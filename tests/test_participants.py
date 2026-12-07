@@ -276,14 +276,21 @@ def load_database_copy():
     return module, create_engine, sessionmaker
 
 
-def test_engine_configuration():
+
+def test_engine_configuration(monkeypatch):
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+
     module, create_engine, _ = load_database_copy()
+
     assert module.DATABASE_URL == "sqlite:///./events.db"
+
     create_engine.assert_called_once_with(
         "sqlite:///./events.db",
         connect_args={"check_same_thread": False},
     )
+
     assert module.engine is create_engine.return_value
+
 
 
 def test_session_factory_configuration():
