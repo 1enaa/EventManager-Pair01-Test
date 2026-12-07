@@ -278,11 +278,14 @@ def load_database_copy():
 
 def test_engine_configuration():
     module, create_engine, _ = load_database_copy()
-    assert module.DATABASE_URL == "sqlite:///./events.db"
+
+    assert module.DATABASE_URL.startswith("postgresql")
+
     create_engine.assert_called_once_with(
-        "sqlite:///./events.db",
-        connect_args={"check_same_thread": False},
+        module.DATABASE_URL,
+        pool_pre_ping=True,
     )
+
     assert module.engine is create_engine.return_value
 
 
