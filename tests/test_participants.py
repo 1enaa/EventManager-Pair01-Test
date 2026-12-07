@@ -279,18 +279,15 @@ def load_database_copy():
 
 def test_engine_configuration(monkeypatch):
     monkeypatch.delenv("DATABASE_URL", raising=False)
+    monkeypatch.delenv("POSTGRES_HOST", raising=False)
 
     module, create_engine, _ = load_database_copy()
 
-monkeypatch.delenv("DATABASE_URL", raising=False)
-monkeypatch.delenv("POSTGRES_HOST", raising=False)
+    assert module.DATABASE_URL == "sqlite:///./events.db"
 
-module, create_engine, _ = load_database_copy()
-
-assert module.DATABASE_URL == "sqlite:///./events.db"
     create_engine.assert_called_once_with(
-        module.DATABASE_URL,
-        pool_pre_ping=True,
+        "sqlite:///./events.db",
+        connect_args={"check_same_thread": False},
     )
 
     assert module.engine is create_engine.return_value
