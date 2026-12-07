@@ -144,14 +144,18 @@ jobs:
       - uses: actions/checkout@v4
         with:
           clean: false
+
       - name: Install E2E deps
         shell: cmd
         run: |
           if not exist .venv python -m venv .venv
-          .venv\Scripts\python -m pip install -q selenium pytest requests
+          .venv\Scripts\python -m pip install --upgrade pip
+          .venv\Scripts\python -m pip install -r requirements.txt selenium requests
+
       - name: Run Selenium tests
         shell: cmd
         run: .venv\Scripts\python -m pytest tests/test_e2e_selenium.py -v --junitxml=e2e-report.xml
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:
