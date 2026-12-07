@@ -1,0 +1,10 @@
+- name: Configure Nginx
+  hosts: localhost
+  connection: local
+  become: true
+  tasks:
+    - name: Copy Nginx configuration
+      copy:
+        src: ../frontend/nginx.conf
+        dest: /etc/nginx/nginx.conf
+        mode: "0644"

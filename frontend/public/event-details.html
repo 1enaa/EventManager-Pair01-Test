@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Event Details</title>
+<style>
+body{font-family:Arial;margin:40px;background:#f4f6f8}
+.card{background:white;padding:20px;border-radius:8px;max-width:600px}
+a{color:#245b50}
+</style>
+</head>
+<body>
+<h1>Event Details</h1>
+<div class="card" id="details">Loading...</div>
+<h2>Participants</h2>
+<div id="participants">Participant list is not available yet.</div>
+<p><a href="index.html">Back to events</a></p>
+<script>
+function add(parent,tag,text){
+ const el=document.createElement(tag);
+ el.textContent=text;
+ parent.appendChild(el);
+}
+async function load(){
+ const box=document.getElementById('details');
+ const id=new URLSearchParams(location.search).get('id');
+ if(!id){box.textContent='Event ID is missing.';return;}
+ const r=await fetch('/events/'+encodeURIComponent(id));
+ if(!r.ok){box.textContent='Event not found.';return;}
+ const e=await r.json();
+ box.textContent='';
+ add(box,'h2',e.title);
+ add(box,'p',e.description||'');
+ add(box,'p','Date: '+e.date);
+ add(box,'p','Location: '+e.location);
+ add(box,'p','Capacity: '+e.capacity);
+ const list=document.getElementById('participants');
+ const p=await fetch('/events/'+encodeURIComponent(id)+'/participants');
+ if(p.ok){
+  const people=await p.json();
+  list.textContent='';
+  people.forEach(x=>add(list,'p',x.name));
+ }else{
+  list.textContent='The backend participants-by-event endpoint still needs to be added.';
+ }
+}
+load();
+</script>
+</body>
+</html>

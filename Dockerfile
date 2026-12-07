@@ -15,7 +15,7 @@ RUN groupadd --gid 1000 appuser && \
     chown -R 1000:1000 /app/data
 
 ENV PYTHONPATH=/code
-ENV DATABASE_URL=sqlite:////app/data/events.db
+
 
 WORKDIR /app
 

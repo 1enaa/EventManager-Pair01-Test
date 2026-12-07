@@ -1,4 +1,3 @@
-
 terraform {
   required_providers {
     kubernetes = {
@@ -13,13 +12,22 @@ provider "kubernetes" {
   config_context = "docker-desktop"
 }
 
+module "postgres" {
+  source      = "./modules/postgres"
+  db_password = var.postgres_password
+}
+
 module "backend" {
-  source = "./modules/backend"
+  source               = "./modules/backend"
+  postgres_host        = module.postgres.service_name
+  postgres_secret_name = module.postgres.secret_name
+
+  depends_on = [module.postgres]
 }
 
 module "frontend" {
   source         = "./modules/frontend"
-  frontend_image = "${var.docker_username}/eventmanager-frontend:latest"
+  frontend_image = "linasahour/eventmanager-frontend:latest"
   api_base_url   = var.api_base_url
   replicas       = 2
 }
