@@ -1,3 +1,5 @@
+import os
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from prometheus_fastapi_instrumentator import Instrumentator
@@ -41,3 +43,10 @@ def root():
     return {
         "message": "Welcome to Event Manager API"
     }
+
+
+# Lab 9 load test: fails on demand, only when explicitly enabled
+if os.getenv("ENABLE_FAULT_INJECTION") == "true":
+    @app.get("/debug/error")
+    def debug_error():
+        raise RuntimeError("Injected error for Lab 9 load test")
