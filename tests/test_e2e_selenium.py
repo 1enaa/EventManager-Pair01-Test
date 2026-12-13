@@ -13,10 +13,10 @@ def test_create_event_e2e():
     driver = webdriver.Chrome(options=options)
 
     try:
-        driver.get("http://localhost:8080/index.html")
+        driver.get("http://localhost/index.html")
         assert "Event Manager" in driver.title
 
-        driver.get("http://localhost:8080/create-event.html")
+        driver.get("http://localhost/create-event.html")
         driver.find_element(By.ID, "title").send_keys("Selenium Test Event")
         driver.find_element(By.ID, "description").send_keys("E2E test")
         driver.execute_script(
