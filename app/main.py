@@ -50,3 +50,7 @@ if os.getenv("ENABLE_FAULT_INJECTION") == "true":
     @app.get("/debug/error")
     def debug_error():
         raise RuntimeError("Injected error for Lab 9 load test")
+if os.getenv("ENABLE_FAULT_INJECTION") == "true":
+    @app.get("/debug/error")
+    def debug_error():
+        raise RuntimeError("Injected error for Lab 9 load test")
