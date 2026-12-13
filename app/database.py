@@ -1,3 +1,4 @@
+
 import os
 
 from sqlalchemy import create_engine
@@ -7,6 +8,7 @@ from sqlalchemy.orm import declarative_base, sessionmaker
 
 def build_database_url():
     """PostgreSQL when POSTGRES_HOST is set, otherwise a local SQLite file."""
+
     if os.getenv("DATABASE_URL"):
         return os.getenv("DATABASE_URL")
 
@@ -25,13 +27,17 @@ def build_database_url():
 
 DATABASE_URL = build_database_url()
 
+# Configure the engine according to the database type
 if str(DATABASE_URL).startswith("sqlite"):
-    engine_options = {"connect_args": {"check_same_thread": False}}
+    engine_options = {
+        "connect_args": {"check_same_thread": False}
+    }
 else:
-    engine_options = {"pool_pre_ping": True}
+    engine_options = {
+        "pool_pre_ping": True
+    }
 
 engine = create_engine(DATABASE_URL, **engine_options)
-
 SessionLocal = sessionmaker(
     autocommit=False,
     autoflush=False,
